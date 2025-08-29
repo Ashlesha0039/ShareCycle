@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShareCycle - Unlock Access, Not Ownership</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables for consistent theming */
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --primary-light: #dbeafe;
+            --secondary: #60a5fa;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --gray: #6B7280;
+            --gray-light: #E5E7EB;
+            --white: #FFFFFF;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 6px;
+            --transition: all 0.2s ease;
+        }
+
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--dark);
+            background-color: var(--light);
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        /* Ultra Compact Navigation Bar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            padding: 0.4rem 0;
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand img {
+            height: 26px;
+            width: auto;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 1.25rem;
+        }
+
+        .nav-link {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            position: relative;
+            padding: 0.4rem 0;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-auth {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        /* Compact Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.45rem 0.9rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            outline: none;
+            gap: 0.35rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline-primary {
+            background-color: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary);
+            color: var(--white);
+            transform: translateY(-1px);
+        }
+
+        .btn-large {
+            padding: 0.65rem 1.25rem;
+            font-size: 0.9rem;
+        }
+
+        .text-primary {
+            color: var(--primary);
+        }
+
+        /* User Menu */
+        .user-menu {
+            position: relative;
+        }
+
+        .user-menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: none;
+            border: none;
+            color: var(--dark);
+            cursor: pointer;
+            padding: 0.35rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            font-size: 0.8rem;
+        }
+
+        .user-menu-btn:hover {
+            background-color: var(--gray-light);
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 160px;
+            background-color: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            padding: 0.4rem;
+            margin-top: 0.4rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(8px);
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .user-menu:hover .user-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.7rem;
+            text-decoration: none;
+            color: var(--dark);
+            border-radius: 5px;
+            transition: var(--transition);
+            font-size: 0.8rem;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--gray-light);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            padding: 2.5rem 0 2rem;
+            background: linear-gradient(135deg, rgba(219, 234, 254, 0.7) 0%, rgba(191, 219, 254, 0.5) 100%);
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.75rem;
+            align-items: center;
+        }
+
+        .hero-content h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 0.9rem;
+            color: var(--dark);
+        }
+
+        .hero-content p {
+            font-size: 0.95rem;
+            color: var(--gray);
+            margin-bottom: 1.25rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 0.65rem;
+        }
+
+        .hero-buttons a {
+            text-decoration: none;
+        }
+
+        .hero-image {
+            position: relative;
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: auto;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Section Headers */
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            color: var(--dark);
+        }
+
+        .section-header p {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: 2.5rem 0;
+            background-color: var(--white);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--gray-light);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            margin-bottom: 0.85rem;
+            font-size: 1.2rem;
+        }
+
+        .co2-icon {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+        }
+
+        .waste-icon {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+        }
+
+        .savings-icon {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+            color: var(--dark);
+        }
+
+        .money-value::before {
+            content: '$';
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 2.5rem 0;
+            background-color: var(--light);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .feature-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--gray-light);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            margin-bottom: 0.85rem;
+            font-size: 1.4rem;
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary);
+        }
+
+        .feature-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .feature-card p {
+            color: var(--gray);
+            line-height: 1.5;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 1.5rem;
+            }
+            
+            .hero-buttons {
+                justify-content: center;
+            }
+            
+            .stats-grid,
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+            
+            .hero-content h1 {
+                font-size: 1.7rem;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .stats-grid,
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 0.9rem;
+            }
+            
+            .section-header h2 {
+                font-size: 1.4rem;
+            }
+            
+            .btn-large {
+                width: 100%;
+                max-width: 220px;
+            }
+            
+            .hero-section {
+                padding: 2rem 0 1.5rem;
+            }
+            
+            .stats-section, .features-section {
+                padding: 2rem 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <img src="./logoo.jpg" height="40" width="150" alt="ShareCycle Logo">
+            </div>
+            <div style="display:flex; align-items:center; gap:1.25rem;">
+                <!-- Nav Menu -->
+                <div class="nav-menu">
+                    <a href="#" class="nav-link">Discover</a>
+                    <a href="#" class="nav-link">My Items</a>
+                    <a href="#" class="nav-link">Community Impact</a>
+                </div>
+                <div class="nav-auth">
+                    <button id="loginBtn" class="btn btn-outline-primary">Login</button>
+                    <button id="signupBtn" class="btn btn-primary">Sign Up</button>
+                    <div id="userMenu" class="user-menu" style="display: none;">
+                        <button id="userMenuBtn" class="user-menu-btn">
+                            <i class="fas fa-user-circle"></i>
+                            <span id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="user-dropdown">
+                            <a href="#profile" class="dropdown-item">
+                                <i class="fas fa-user"></i> Profile
+                            </a>
+                            <a href="#settings" class="dropdown-item">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                            <button id="logoutBtn" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero">
+                <div class="hero-content">
+                    <h1>Unlock Access, Not Ownership</h1>
+                    <p>Join a community where you can borrow quality items from your neighbors. Save money, reduce waste, and live more sustainably.</p>
+                    <div class="hero-buttons">
+                        <a href="#discover" class="btn btn-primary btn-large">Browse Shared Items</a>
+                        <a href="#share" class="btn btn-outline-primary btn-large">Share Your First Item</a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <img src="./sharing.jpg" alt="People sharing items">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Collective Impact</h2>
+                <p>By sharing, we contribute to a more sustainable future for everyone.</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon co2-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="stat-value" id="co2Counter">0</div>
+                    <div class="stat-label">kg of CO₂ saved</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon waste-icon">
+                        <i class="fas fa-recycle"></i>
+                    </div>
+                    <div class="stat-value" id="wasteCounter">0</div>
+                    <div class="stat-label">kg of waste diverted</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon savings-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-value money-value" id="savingsCounter">0</div>
+                    <div class="stat-label">saved by the community</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Join the Circular Economy</h2>
+                <p>Every item shared is a step towards a more sustainable world.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-recycle"></i></div>
+                    <h3>Reduce Waste</h3>
+                    <p>Decrease the demand for new products and cut down on landfill waste.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-tint"></i></div>
+                    <h3>Conserve Resources</h3>
+                    <p>Less consumption of raw materials, energy, and water.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-users"></i></div>
+                    <h3>Build Community</h3>
+                    <p>Connect with neighbors and strengthen local ties.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Basic JavaScript for authentication state
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginBtn = document.getElementById('loginBtn');
+            const signupBtn = document.getElementById('signupBtn');
+            const userMenu = document.getElementById('userMenu');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            // Check if user is logged in (this would normally come from your auth system)
+            const isLoggedIn = false; // Change to true to see the user menu
+            
+            if (isLoggedIn) {
+                loginBtn.style.display = 'none';
+                signupBtn.style.display = 'none';
+                userMenu.style.display = 'block';
+            }
+            
+            // Login button click handler
+            loginBtn.addEventListener('click', function() {
+                alert('Login functionality would go here');
+                // In a real app, you would show a login modal or redirect to login page
+            });
+            
+            // Signup button click handler
+            signupBtn.addEventListener('click', function() {
+                alert('Signup functionality would go here');
+                // In a real app, you would show a signup modal or redirect to signup page
+            });
+            
+            // Logout button click handler
+            logoutBtn.addEventListener('click', function() {
+                alert('Logout functionality would go here');
+                // In a real app, you would clear the authentication state
+                loginBtn.style.display = 'block';
+                signupBtn.style.display = 'block';
+                userMenu.style.display = 'none';
+            });
+            
+            // Counter animation for stats
+            function animateCounter(elementId, finalValue, duration) {
+                const element = document.getElementById(elementId);
+                const startValue = 0;
+                const increment = Math.ceil(finalValue / (duration / 16)); // 60fps
+                let currentValue = startValue;
+                
+                const timer = setInterval(() => {
+                    currentValue += increment;
+                    if (currentValue >= finalValue) {
+                        clearInterval(timer);
+                        currentValue = finalValue;
+                    }
+                    
+                    if (elementId === 'savingsCounter') {
+                        element.textContent = currentValue.toLocaleString();
+                    } else {
+                        element.textContent = currentValue;
+                    }
+                }, 16);
+            }
+            
+            // Initialize counters when they come into view
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter('co2Counter', 2548, 2000);
+                        animateCounter('wasteCounter', 5127, 2000);
+                        animateCounter('savingsCounter', 382950, 2000);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+            
+            observer.observe(document.querySelector('.stats-section'));
+        });
+    </script>
+</body>
+</html>
